@@ -27,6 +27,7 @@
    * después de validar el token con DNLink usando su secreto privado.
    */
   const VERIFY_ENDPOINT='https://TU-BACKEND.example.com/api/dnlink/verify';
+  const SHORTENER_URL='https://dnlink.site/p/getkeyhv';
   const $=id=>document.getElementById(id);
   function setState(text,kind=''){ $('state').className='state '+kind; $('state').innerHTML='<span class="dot"></span><span>'+text+'</span> '; }
   function tokenFromReturn(){const q=new URLSearchParams(location.search);return q.get('dnlink_token')||q.get('token')||q.get('key')||''}
@@ -39,10 +40,10 @@
       const r=await fetch(VERIFY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
       const result=await r.json();
       if(!r.ok||result.ok!==true)throw new Error(result.message||'El token no fue validado');
-      setState('ACCESO VALIDADO','ok');$('message').textContent='Completaste los acortadores. Ya puedes generar tu key.';$('continue').href='./generador-keys.html?dnlink_verified=1';$('continue').classList.remove('hidden');
+      setState('ACCESO VALIDADO','ok');$('message').textContent='Completaste los acortadores. Ya puedes generar tu key.';$('continue').href='https://zxpro6768.github.io/holovip-getkey/?dnlink_verified=1';$('continue').classList.remove('hidden');
     }catch(e){setState('VALIDACIÓN RECHAZADA','error');$('message').textContent='No se pudo confirmar la finalización de los acortadores.';$('retry').classList.remove('hidden')}
   }
-  $('retry').onclick=()=>{location.reload()};verify();
+  $('retry').onclick=()=>{location.href=SHORTENER_URL};verify();
   const c=document.getElementById('particles'),x=c.getContext('2d');let a=[],w=0,h=0;function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);a=Array.from({length:Math.min(60,Math.max(25,Math.floor(w*h/22000)))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,p:Math.random()*6.28}))}function draw(){x.clearRect(0,0,w,h);for(const q of a){q.x+=q.vx;q.y+=q.vy;q.p+=.01;if(q.x<0)q.x=w;if(q.x>w)q.x=0;if(q.y<0)q.y=h;if(q.y>h)q.y=0;x.beginPath();x.arc(q.x,q.y,q.r,0,6.28);x.fillStyle='rgba(225,232,242,'+(.2+.25*Math.sin(q.p)+.25)+')';x.shadowBlur=8;x.shadowColor='#dfe7f044';x.fill()}x.shadowBlur=0;requestAnimationFrame(draw)}resize();addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
 </script>
 </body></html>
