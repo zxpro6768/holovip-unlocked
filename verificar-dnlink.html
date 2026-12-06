@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Verificación · HoloVip</title>
+  <style>
+    :root{--bg:#07080a;--text:#f5f7fa;--muted:#a7afbd;--line:#ffffff22;--glass:#ffffff0d;--accent:#dfe5ee;--danger:#ff8d9b}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%;background:#07080a;color:var(--text);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}body{display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse 80% 60% at 50% -12%,#515967 0%,#20242d 33%,transparent 68%),radial-gradient(circle at 8% 75%,#35404b66,transparent 28%),#07080a}#particles{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.65}.wrap{position:relative;z-index:1;width:min(92%,520px)}.card{position:relative;overflow:hidden;text-align:center;padding:34px 24px 28px;border-radius:32px;border:1px solid var(--line);background:linear-gradient(145deg,#ffffff16,#ffffff06),#111318aa;box-shadow:0 28px 90px #000b,0 1px 0 #fff2 inset;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}.card:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,#fff2,transparent 23%,transparent 70%,#fff1)}.logo{position:relative;display:grid;place-items:center;margin:0 auto 18px;width:58px;height:58px;border-radius:20px;background:linear-gradient(145deg,#f4f6f9,#68717d);color:#111;font-size:25px;font-weight:900;box-shadow:0 12px 30px #0008,0 0 0 1px #fff5 inset,0 0 30px #dce4f033}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.25em;color:#cbd2dc}.title{margin-top:4px;font-size:26px;font-weight:850;letter-spacing:-.04em}.message{margin:18px 0 22px;color:var(--muted)}.state{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;padding:14px;border:1px solid var(--line);border-radius:18px;background:#ffffff08;color:#dce2ea;font-weight:750;letter-spacing:.04em}.dot{width:9px;height:9px;border-radius:50%;background:#e6ebf2;box-shadow:0 0 12px #fff}.state.error{color:var(--danger);border-color:#ff8d9b44}.state.error .dot{background:var(--danger);box-shadow:0 0 12px var(--danger)}.state.ok{color:#e8edf4;border-color:#dce5f044}.btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:18px;border:1px solid #ffffff32;border-radius:17px;background:linear-gradient(135deg,#fafbfc,#aeb7c3 48%,#727d8b);color:#0c0e12;font:800 15px/1 Inter,system-ui;letter-spacing:.06em;text-decoration:none;cursor:pointer;box-shadow:0 14px 32px #0009,0 1px 0 #fff inset;transition:.18s}.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn:active{transform:scale(.97)}.btn:focus{outline:none;box-shadow:0 0 0 3px #fff3,0 14px 32px #0009}.hidden{display:none!important}.small{margin-top:16px;color:#858e9d;font-size:12px}.loader{width:19px;height:19px;border:2px solid #ffffff44;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:420px){.card{padding:28px 17px 23px;border-radius:27px}.title{font-size:23px}.message{font-size:14px}}
+  </style>
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <main class="wrap"><section class="card">
+    <div class="logo">N</div><div class="eyebrow">HOLOVIP</div><div class="title">Verificando acceso</div>
+    <p class="message" id="message">Estamos comprobando que completaste los acortadores.</p>
+    <div class="state" id="state"><span class="loader"></span><span>VALIDANDO…</span></div>
+    <a class="btn hidden" id="continue" href="./generador-keys.html">GENERAR KEY</a>
+    <button class="btn hidden" id="retry">VOLVER A INTENTAR</button>
+    <div class="small">No cierres esta ventana durante la verificación.</div>
+  </section></main>
+<script>
+  /*
+   * CONFIGURACIÓN: coloca aquí la URL de tu backend/Cloud Function.
+   * El backend debe recibir { token } y responder { ok: true } solamente
+   * después de validar el token con DNLink usando su secreto privado.
+   */
+  const VERIFY_ENDPOINT='https://TU-BACKEND.example.com/api/dnlink/verify';
+  const $=id=>document.getElementById(id);
+  function setState(text,kind=''){ $('state').className='state '+kind; $('state').innerHTML='<span class="dot"></span><span>'+text+'</span> '; }
+  function tokenFromReturn(){const q=new URLSearchParams(location.search);return q.get('dnlink_token')||q.get('token')||q.get('key')||''}
+  async function verify(){
+    const token=tokenFromReturn();
+    if(!token){setState('NO SE RECIBIÓ TOKEN','error');$('message').textContent='DNLink no devolvió un token de finalización. No se habilitó la generación.';$('retry').classList.remove('hidden');return}
+    if(VERIFY_ENDPOINT.includes('TU-BACKEND')){setState('FALTA CONFIGURAR EL BACKEND','error');$('message').textContent='El HTML está listo, pero necesita la URL real de la Cloud Function que valida el token de DNLink.';$('retry').classList.remove('hidden');return}
+    try{
+      setState('VALIDANDO…');
+      const r=await fetch(VERIFY_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+      const result=await r.json();
+      if(!r.ok||result.ok!==true)throw new Error(result.message||'El token no fue validado');
+      setState('ACCESO VALIDADO','ok');$('message').textContent='Completaste los acortadores. Ya puedes generar tu key.';$('continue').href='./generador-keys.html?dnlink_verified=1';$('continue').classList.remove('hidden');
+    }catch(e){setState('VALIDACIÓN RECHAZADA','error');$('message').textContent='No se pudo confirmar la finalización de los acortadores.';$('retry').classList.remove('hidden')}
+  }
+  $('retry').onclick=()=>{location.reload()};verify();
+  const c=document.getElementById('particles'),x=c.getContext('2d');let a=[],w=0,h=0;function resize(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);a=Array.from({length:Math.min(60,Math.max(25,Math.floor(w*h/22000)))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.3,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,p:Math.random()*6.28}))}function draw(){x.clearRect(0,0,w,h);for(const q of a){q.x+=q.vx;q.y+=q.vy;q.p+=.01;if(q.x<0)q.x=w;if(q.x>w)q.x=0;if(q.y<0)q.y=h;if(q.y>h)q.y=0;x.beginPath();x.arc(q.x,q.y,q.r,0,6.28);x.fillStyle='rgba(225,232,242,'+(.2+.25*Math.sin(q.p)+.25)+')';x.shadowBlur=8;x.shadowColor='#dfe7f044';x.fill()}x.shadowBlur=0;requestAnimationFrame(draw)}resize();addEventListener('resize',resize,{passive:true});requestAnimationFrame(draw);
+</script>
+</body></html>
